@@ -1584,10 +1584,11 @@ def open_folder(data: FolderIn):
         raise HTTPException(404, "Folder not found (was it deleted?).")
     if sys.platform == "win32":
         os.startfile(target)  # noqa: S606 - abre o Explorer no PC do próprio usuário
-    elif sys.platform == "darwin":
-        subprocess.Popen(["open", str(target)])
     else:
-        subprocess.Popen(["xdg-open", str(target)])
+        try:
+            subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(target)])
+        except OSError as exc:
+            raise HTTPException(501, f"Could not open a file manager. The folder is: {target}") from exc
     return {"ok": True}
 
 
@@ -1624,11 +1625,18 @@ def inside_downloads(path: str) -> Path:
 
 
 def to_recycle_bin(paths: list[Path]) -> None:
-    """Move arquivos/pastas para a Lixeira do Windows (dá para restaurar)."""
+    """Move arquivos/pastas para a Lixeira do sistema (dá para restaurar)."""
     if not paths:
         return
     if sys.platform != "win32":
-        raise HTTPException(501, "Moving to the Recycle Bin is only available on Windows.")
+        from send2trash import send2trash
+
+        try:
+            for path in paths:
+                send2trash(str(path))
+        except OSError as exc:
+            raise HTTPException(500, f"Could not move the files to the Recycle Bin: {exc}") from exc
+        return
     import ctypes
     from ctypes import wintypes
 

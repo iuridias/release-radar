@@ -932,7 +932,7 @@ async function runCleanup() {
   const keep = cleanMode() === "keep";
   const freed = picked.reduce((s, v) => s + cleanFreed(v), 0);
   const question = t(keep ? "Move the files of old versions to the Recycle Bin and keep the source code?" : "Move the entire folders of old versions to the Recycle Bin?");
-  if (!confirm(`${question}\n\n${t("Versions: {n}. Frees {size}. You can restore them from the Windows Recycle Bin.", { n: picked.length, size: fmtSize(freed) })}`)) return;
+  if (!confirm(`${question}\n\n${t("Versions: {n}. Frees {size}. You can restore them from the Recycle Bin.", { n: picked.length, size: fmtSize(freed) })}`)) return;
   const btn = $("#cleanupRun");
   btn.disabled = true;
   btn.textContent = t("Moving…");

@@ -1,5 +1,7 @@
 # Release Radar
 
+[![Tests](https://github.com/iuridias/release-radar/actions/workflows/tests.yml/badge.svg)](https://github.com/iuridias/release-radar/actions/workflows/tests.yml)
+
 A local app that follows the releases of the GitHub repositories you care about. It highlights what is new, shows the full release history and downloads the files to an organized folder on your PC.
 
 ![Release Radar home page with followed repositories and new releases highlighted](docs/home.jpg)
@@ -11,7 +13,7 @@ Made for my own use: I follow more than 100 open source projects, and checking e
 - **New releases highlighted** with a badge on the card, a banner and a counter in the browser tab. Opening a repository marks it as seen.
 - **Automatic checks** when the app starts and then every hour (configurable), with several repositories checked at the same time.
 - **Downloads with progress**: choose the files of a release, cancel at any time, and skip files already on the PC. Each version gets its own folder.
-- **Cleanup of old versions**: suggests what to remove and always keeps the newest one. Files go to the Windows Recycle Bin, never deleted for good.
+- **Cleanup of old versions**: suggests what to remove and always keeps the newest one. Files go to the Recycle Bin (or the trash, on Linux and macOS), never deleted for good.
 - **Organization** with categories, favorites, search and custom images. Links to other sites can be saved as shortcuts.
 - **English and Portuguese** (chosen from the browser language), light and dark themes.
 
@@ -23,15 +25,9 @@ You need Python 3.11+.
 
 **Windows:** double-click `start.bat` and open http://127.0.0.1:8000. The first run creates the environment and installs the dependencies.
 
-**Linux and macOS:**
+**Linux and macOS:** run `./start.sh` in the project folder and open the same address. On Debian and Ubuntu, you may need to install `python3-venv` first.
 
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-
-I use it on Windows. Moving old versions to the Recycle Bin only works there.
+To use another port, set the `PORT` variable, for example `PORT=9000 ./start.sh`.
 
 ### GitHub token (optional)
 
@@ -60,4 +56,4 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-The tests do not access the internet or your data. One of them fails if any text on the screen is missing its Portuguese translation.
+The tests do not access the internet or your data, and GitHub Actions runs them on Windows, Linux and macOS after every push. One of them fails if any text on the screen is missing its Portuguese translation.

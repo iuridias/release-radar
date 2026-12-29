@@ -62,7 +62,7 @@ const PT = {
   "Selected versions: {n} · frees {size}": "Versões marcadas: {n} · libera {size}",
   "Move the files of old versions to the Recycle Bin and keep the source code?": "Mover para a Lixeira os arquivos das versões antigas e manter o código-fonte?",
   "Move the entire folders of old versions to the Recycle Bin?": "Mover para a Lixeira as pastas inteiras das versões antigas?",
-  "Versions: {n}. Frees {size}. You can restore them from the Windows Recycle Bin.": "Versões: {n}. Libera {size}. Dá para restaurar pela Lixeira do Windows.",
+  "Versions: {n}. Frees {size}. You can restore them from the Recycle Bin.": "Versões: {n}. Libera {size}. Dá para restaurar pela Lixeira.",
   "Moving…": "Movendo…", "Versions moved to the Recycle Bin: {n} · {size} freed": "Versões movidas para a Lixeira: {n} · {size} liberados",
   "Choose what to download to the PC": "Marque o que baixar para o PC", "Include in the download to the PC": "Incluir no download para o PC", "on this PC": "no PC", "Download": "Baixar",
   "latest": "mais recente", "pre-release": "pré-release", "new": "nova", "Release notes": "Notas da release", "View on GitHub": "Ver no GitHub", "Checked {when}": "Verificado {when}", "Check this repository": "Verificar este repositório",
@@ -92,7 +92,8 @@ const PT_SERVER = {
   "Wikipedia/Wikimedia refused the search. Set WIKIMEDIA_CONTACT in the .env file and restart the app.": "A Wikipédia/Wikimedia recusou a busca. Preencha WIKIMEDIA_CONTACT no arquivo .env e reinicie o app.",
   "{file}: GitHub answered HTTP {code}": "{file}: o GitHub respondeu HTTP {code}", "Release not found.": "Release não encontrada.", "Download not found.": "Download não encontrado.",
   "This folder is outside the downloads folder.": "Pasta fora da pasta de downloads.", "Folder not found (was it deleted?).": "Pasta não encontrada (foi apagada?).", "Invalid folder for cleanup: {path}": "Pasta inválida para limpeza: {path}",
-  "{folder} is being downloaded right now.": "{folder} está sendo baixada agora.", "Moving to the Recycle Bin is only available on Windows.": "Mover para a Lixeira só está disponível no Windows.",
+  "{folder} is being downloaded right now.": "{folder} está sendo baixada agora.", "Could not move the files to the Recycle Bin: {error}": "Não foi possível mover para a Lixeira: {error}",
+  "Could not open a file manager. The folder is: {path}": "Não foi possível abrir o gerenciador de arquivos. A pasta é: {path}",
   "Windows could not move the files to the Recycle Bin (code {code}). Is a file open?": "O Windows não conseguiu mover para a Lixeira (código {code}). Algum arquivo está aberto?",
   "Request blocked: it did not come from the app itself.": "Requisição bloqueada: ela não veio do próprio app.",
 };
