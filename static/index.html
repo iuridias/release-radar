@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Release Radar</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%237c5cff'/><circle cx='16' cy='16' r='8' fill='none' stroke='white' stroke-width='2.5'/><circle cx='16' cy='16' r='2.5' fill='white'/></svg>">
+  <script>
+    // Applies the saved theme before the page is drawn (avoids a flash).
+    try { const t = JSON.parse(localStorage.getItem("rr.theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Release Radar</span>
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.2 4.2-1.4 1.4-4.2-4.2A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
+      <input id="search" type="search" placeholder="Search repository…" autocomplete="off">
+    </div>
+    <div class="topbar-actions">
+      <select id="sort" aria-label="Sort">
+        <option value="new">New first</option>
+        <option value="updated">Latest release</option>
+        <option value="name">Name (A–Z)</option>
+      </select>
+      <button id="langBtn" class="icon-btn theme-btn" type="button" title="Change language" aria-label="Change language" style="font-weight:700;font-size:12px"></button>
+      <button id="themeBtn" class="icon-btn theme-btn" type="button"></button>
+      <button id="dlBtn" class="icon-btn theme-btn dl-btn" type="button" title="Downloads on this PC" aria-label="Downloads on this PC">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9.17l3.59-3.58L18 10l-6 6-6-6 1.41-1.41L11 12.17V3ZM5 18h14v2H5v-2Z"/></svg>
+        <span class="dl-badge" id="dlBadge" hidden></span>
+      </button>
+      <button id="refreshBtn" class="btn ghost" type="button" title="Check GitHub now">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 0 1 7.4 5H17v2h6V5h-2v2.3A10 10 0 0 0 2 12h2a8 8 0 0 1 8-8Zm8 8a8 8 0 0 1-15.4 3H7v-2H1v6h2v-2.3A10 10 0 0 0 22 12h-2Z"/></svg>
+        <span>Check now</span>
+      </button>
+      <button id="addBtn" class="btn primary" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+        <span>Add</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="statusbar" id="statusbar"></div>
+
+  <nav class="filterbar" id="filterbar" aria-label="Filter by category"></nav>
+
+  <section class="new-banner" id="newBanner" hidden>
+    <div><strong id="newBannerText"></strong></div>
+    <button id="seenAllBtn" class="btn ghost small" type="button">Mark all as seen</button>
+  </section>
+
+  <main>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>
+      <div class="empty-icon" aria-hidden="true"></div>
+      <h2>No repositories yet</h2>
+      <p>Add the repositories you follow to see their new releases highlighted here.</p>
+      <button class="btn primary" type="button" data-action="add">Add the first one</button>
+    </div>
+  </main>
+
+  <!-- Form: add / edit -->
+  <dialog id="formDialog" class="dialog form-dialog" data-static>
+    <form id="repoForm" method="dialog">
+      <header class="dialog-head">
+        <h2 id="formTitle">Add repository</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Close">✕</button>
+      </header>
+
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose image">
+        <img id="imagePreview" alt="" hidden>
+        <div class="dropzone-hint" id="dropzoneHint">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5H5v14h14V5Zm-2 12H7l2.5-3.2 1.8 2.2 2.5-3.3L17 17ZM8.5 10a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></svg>
+          <span data-i18n><strong>Click, drag</strong> or <strong>paste (Ctrl+V)</strong> an image</span>
+          <small>Optional · PNG, JPG, WEBP or GIF up to 5 MB · without one, the image from GitHub or the site is used</small>
+        </div>
+        <button type="button" class="remove-image" id="removeImageBtn" hidden>Remove image</button>
+      </div>
+      <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+      <div class="image-tools">
+        <button type="button" class="btn small" id="imageSearchBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.2 4.2-1.4 1.4-4.2-4.2A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
+          Search image on the web
+        </button>
+      </div>
+
+      <label class="field">
+        <span>Name</span>
+        <input id="nameInput" name="name" required maxlength="80" placeholder="E.g. VS Code">
+      </label>
+      <label class="field">
+        <span>Link <em class="optional">GitHub or any other site</em></span>
+        <input id="urlInput" name="url" required placeholder="https://github.com/owner/repository or https://site.com/project">
+      </label>
+      <p class="url-kind" id="urlKind" hidden></p>
+      <label class="field">
+        <span>Description <em class="optional">optional</em></span>
+        <textarea id="descInput" name="description" rows="3" maxlength="1000" placeholder="What do you use this project for? If empty, the description from GitHub or the site is used."></textarea>
+      </label>
+      <div class="field">
+        <span>Categories <em class="optional">click to choose one or more</em></span>
+        <div class="cat-picker" id="catPicker"></div>
+      </div>
+
+      <p class="form-error" id="formError" hidden></p>
+
+      <footer class="dialog-foot">
+        <button class="btn ghost" type="button" data-close>Cancel</button>
+        <button class="btn primary" type="submit" id="saveBtn">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Manage categories -->
+  <dialog id="catDialog" class="dialog cat-dialog">
+    <header class="dialog-head">
+      <h2>Categories</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close">✕</button>
+    </header>
+    <p class="img-hint">Click the color or the name to edit. Changes are saved right away. Deleting a category does not delete its repositories.</p>
+    <div class="cat-list" id="catList"></div>
+    <form class="cat-row cat-add" id="catAddForm">
+      <input type="color" id="newCatColor" value="#7c5cff" aria-label="Color of the new category">
+      <input id="newCatName" maxlength="40" placeholder="New category (e.g. Engines, Editors…)" autocomplete="off">
+      <button class="btn primary small" type="submit">Add</button>
+    </form>
+  </dialog>
+
+  <!-- Image search -->
+  <dialog id="imageDialog" class="dialog image-dialog">
+    <header class="dialog-head">
+      <h2>Choose image</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close">✕</button>
+    </header>
+    <form class="img-search-bar" id="imgSearchForm">
+      <input id="imgQuery" type="search" placeholder="Name of the project, game, app…" autocomplete="off">
+      <button class="btn primary" type="submit">Search</button>
+    </form>
+    <p class="img-hint">Results from the GitHub repository (README, avatar), Wikipedia and Wikimedia Commons. Click an image to use it.</p>
+    <p class="img-hint img-note" id="imgNotes" hidden></p>
+    <div class="img-results" id="imgResults"></div>
+    <footer class="img-fallback">
+      <div>
+        <strong>Not found?</strong>
+        <a id="googleImagesLink" href="https://www.google.com/imghp" target="_blank" rel="noopener">Open Google Images ↗</a>
+        <span data-i18n>Right-click the image → <em>Copy image address</em> and paste it below. (Or <em>Copy image</em> and Ctrl+V in the form.)</span>
+      </div>
+      <form class="img-search-bar" id="imgUrlForm">
+        <input id="imgUrlInput" placeholder="https://…/image.jpg" autocomplete="off">
+        <button class="btn" type="submit">Use this link</button>
+      </form>
+    </footer>
+  </dialog>
+
+  <!-- Details / releases -->
+  <dialog id="detailDialog" class="dialog detail-dialog">
+    <div id="detailContent"></div>
+  </dialog>
+
+  <!-- Cleanup of old versions -->
+  <dialog id="cleanupDialog" class="dialog cleanup-dialog">
+    <header class="dialog-head">
+      <h2>Clean up old versions</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close">✕</button>
+    </header>
+    <p class="img-hint" data-i18n>The newest version of each project is always kept. Older ones come selected; clear the ones you want to keep. Nothing is deleted for good: everything goes to the <strong>Recycle Bin</strong>.</p>
+    <div class="cleanup-opts" role="radiogroup" aria-label="What to delete">
+      <label><input type="radio" name="cleanMode" value="keep" checked> <span data-i18n>Delete the files and <strong>keep the source code</strong></span></label>
+      <label><input type="radio" name="cleanMode" value="all"> Delete the entire folder</label>
+      <select id="cleanupSort" aria-label="Sort projects">
+        <option value="size">Largest first</option>
+        <option value="name">Name (A–Z)</option>
+      </select>
+    </div>
+    <div class="cleanup-list" id="cleanupList"></div>
+    <footer class="dialog-foot cleanup-foot">
+      <span id="cleanupTotal"></span>
+      <button class="btn ghost" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="button" id="cleanupRun">Move to the Recycle Bin</button>
+    </footer>
+  </dialog>
+
+  <!-- Local downloads panel -->
+  <aside class="dl-panel" id="dlPanel" hidden aria-label="Downloads">
+    <header class="dl-panel-head">
+      <strong>Downloads on this PC</strong>
+      <button type="button" class="icon-btn" id="dlClose" aria-label="Close">✕</button>
+    </header>
+    <div class="dl-panel-tools">
+      <button type="button" class="btn small ghost" id="dlRoot" title="Open the downloads folder">Open folder</button>
+      <button type="button" class="btn small ghost" id="dlCleanup" title="Suggests deleting old versions already on this PC">Clean up old versions</button>
+      <button type="button" class="btn small ghost" id="dlClear" title="Remove finished, cancelled and failed items from the list">Clear list</button>
+    </div>
+    <div class="dl-list" id="dlList"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
